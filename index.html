@@ -140,13 +140,49 @@
     <div id="ownerStats" class="owner-stats"></div>
     <div id="myVillasGrid" class="my-villas-grid"></div>
     
+    
+<div class="owner-booking-toolbar">
+
+  <button
+    type="button"
+    class="btn primary"
+    id="ownerBookingsBtn"
+    style="margin-top: 15px;">
+    📅 Voir les réservations
+  </button>
+
+  <button
+    type="button"
+    class="btn outline"
+    id="ownerNotificationsBtn"
+    style="margin-top: 15px;">
+    🔔 Notifications
+    <span id="ownerNotificationsCount">0</span>
+  </button>
+
+</div>
+
+<div id="ownerNotificationsPanel"
+     class="my-villas-panel hidden">
+
+  <div class="my-villas-heading">
+    <div>
+      <div class="eyebrow">ESPACE PROPRIÉTAIRE</div>
+      <h3>Mes notifications 🔔</h3>
+    </div>
+
     <button
-  type="button"
-  class="btn primary"
-  id="ownerBookingsBtn"
-  style="margin-top: 15px;">
-  📅 Voir les réservations
-</button>
+      type="button"
+      class="btn outline"
+      id="closeOwnerNotifications">
+      Masquer
+    </button>
+  </div>
+
+  <div id="ownerNotificationsList">
+    <p>Chargement des notifications...</p>
+  </div>
+
   </div>
 <div id="ownerBookingsPanel"
      class="my-villas-panel hidden">
