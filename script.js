@@ -2812,6 +2812,28 @@ document
       .getElementById("ownerBookingsPanel")
       ?.classList.add("hidden");
   });
+// Bouton NOTIFICATIONS PROPRIÉTAIRE
+document
+  .getElementById("ownerNotificationsBtn")
+  ?.addEventListener("click", async () => {
+    const panel = document.getElementById(
+      "ownerNotificationsPanel"
+    );
+
+    if (!panel) return;
+
+    panel.classList.remove("hidden");
+    await loadOwnerNotifications();
+  });
+
+// Bouton MASQUER LES NOTIFICATIONS
+document
+  .getElementById("closeOwnerNotifications")
+  ?.addEventListener("click", () => {
+    document
+      .getElementById("ownerNotificationsPanel")
+      ?.classList.add("hidden");
+  });
 function deleteMyVilla(id) {
   const session = getSession();
 
