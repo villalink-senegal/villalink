@@ -2282,6 +2282,106 @@ if (statsBox) {
 }
    
 // ===============================
+// CHARGER LES NOTIFICATIONS PROPRIÉTAIRE
+// ===============================
+
+async function loadOwnerNotifications() {
+  const session = getSession();
+  const client = window.supabaseClient;
+
+  const list = document.getElementById(
+    "ownerNotificationsList"
+  );
+
+  const counter = document.getElementById(
+    "ownerNotificationsCount"
+  );
+
+  if (
+    !session ||
+    session.role !== "proprietaire" ||
+    !client ||
+    !list
+  ) return;
+
+  list.innerHTML = "<p>Chargement...</p>";
+
+  try {
+    const { data, error } = await client
+      .from("notifications")
+      .select("*")
+      .eq("user_id", session.id)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    const notifications = data || [];
+
+    const unread = notifications.filter(
+      n => !n.is_read
+    ).length;
+
+    if (counter) {
+      counter.textContent = unread;
+    }
+
+    if (notifications.length === 0) {
+      list.innerHTML =
+        "<p>Aucune notification pour le moment.</p>";
+      return;
+    }
+
+    list.innerHTML = notifications.map(n => `
+      <article class="my-villa-card">
+        <div class="my-villa-body">
+          <h3>${safe(n.title)}</h3>
+          <p>${safe(n.message)}</p>
+          <small>
+            ${new Date(n.created_at).toLocaleString("fr-FR")}
+          </small>
+
+          ${
+            !n.is_read
+              ? `<button
+                  class="btn outline"
+                  data-notification-read="${n.id}">
+                  Marquer comme lue
+                </button>`
+              : "<p>✓ Lue</p>"
+          }
+        </div>
+      </article>
+    `).join("");
+
+    list.querySelectorAll("[data-notification-read]")
+      .forEach(button => {
+        button.addEventListener("click", async () => {
+          const { error } = await client
+            .from("notifications")
+            .update({ is_read: true })
+            .eq("id", button.dataset.notificationRead)
+            .eq("user_id", session.id);
+
+          if (error) {
+            alert(error.message);
+            return;
+          }
+
+          await loadOwnerNotifications();
+        });
+      });
+
+  } catch (error) {
+    console.error("Erreur notifications :", error);
+
+    list.innerHTML = `
+      <p>Impossible de charger les notifications :
+      ${safe(error.message)}</p>
+    `;
+  }
+}
+
+// ===============================
 // MES RÉSERVATIONS PROPRIÉTAIRE
 // ===============================
 
@@ -3748,26 +3848,103 @@ render();
 restoreSession();
 
 loadPublishedVillas();
+
 // ===============================
-// BOUTONS DES RÉSERVATIONS
+// CHARGER LES NOTIFICATIONS PROPRIÉTAIRE
 // ===============================
 
-// Réservations locataire
-document.getElementById("tenantBookingsBtn")
-  ?.addEventListener("click", showTenantBookings);
+async function loadOwnerNotifications() {
+  const session = getSession();
+  const client = window.supabaseClient;
 
-// Masquer réservations locataire
-document.getElementById("closeTenantBookings")
-  ?.addEventListener("click", () => {
-    document.getElementById("tenantBookingsPanel")
-      ?.classList.add("hidden");
-  });
+  const list = document.getElementById(
+    "ownerNotificationsList"
+  );
 
-// Réservations propriétaire
-document.getElementById("ownerBookingsBtn")
-  ?.addEventListener("click", showOwnerBookings);
+  const counter = document.getElementById(
+    "ownerNotificationsCount"
+  );
 
-console.log(
-  "✅ VillaLink chargé correctement."
-);
+  if (
+    !session ||
+    session.role !== "proprietaire" ||
+    !client ||
+    !list
+  ) return;
 
+  list.innerHTML = "<p>Chargement...</p>";
+
+  try {
+    const { data, error } = await client
+      .from("notifications")
+      .select("*")
+      .eq("user_id", session.id)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    const notifications = data || [];
+
+    const unread = notifications.filter(
+      n => !n.is_read
+    ).length;
+
+    if (counter) {
+      counter.textContent = unread;
+    }
+
+    if (notifications.length === 0) {
+      list.innerHTML =
+        "<p>Aucune notification pour le moment.</p>";
+      return;
+    }
+
+    list.innerHTML = notifications.map(n => `
+      <article class="my-villa-card">
+        <div class="my-villa-body">
+          <h3>${safe(n.title)}</h3>
+          <p>${safe(n.message)}</p>
+          <small>
+            ${new Date(n.created_at).toLocaleString("fr-FR")}
+          </small>
+
+          ${
+            !n.is_read
+              ? `<button
+                  class="btn outline"
+                  data-notification-read="${n.id}">
+                  Marquer comme lue
+                </button>`
+              : "<p>✓ Lue</p>"
+          }
+        </div>
+      </article>
+    `).join("");
+
+    list.querySelectorAll("[data-notification-read]")
+      .forEach(button => {
+        button.addEventListener("click", async () => {
+          const { error } = await client
+            .from("notifications")
+            .update({ is_read: true })
+            .eq("id", button.dataset.notificationRead)
+            .eq("user_id", session.id);
+
+          if (error) {
+            alert(error.message);
+            return;
+          }
+
+          await loadOwnerNotifications();
+        });
+      });
+
+  } catch (error) {
+    console.error("Erreur notifications :", error);
+
+    list.innerHTML = `
+      <p>Impossible de charger les notifications :
+      ${safe(error.message)}</p>
+    `;
+  }
+}
