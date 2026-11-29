@@ -434,7 +434,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <!-- FORMULAIRE DE REFUS DE RÉSERVATION -->
 <div id="bookingRejectModal" class="modal hidden">
-  <div class="modal-card booking-reject-card">
+  <div class="modal-card booking-reject-card" role="dialog" aria-modal="true" aria-labelledby="bookingRejectTitle">
 
     <button
       type="button"
@@ -443,7 +443,7 @@
       aria-label="Fermer"
     >&times;</button>
 
-    <h2>Refuser la réservation</h2>
+    <h2 id="bookingRejectTitle">Refuser la réservation</h2>
     <p>Indique au locataire pourquoi tu ne peux pas accepter sa réservation.</p>
 
     <label for="bookingRejectReason">Motif du refus</label>
