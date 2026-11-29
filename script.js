@@ -2745,6 +2745,7 @@ async function showTenantBookings() {
   }
 }
 
+
 // ===============================
 // RÉPONDRE À UNE RÉSERVATION
 // ===============================
@@ -2762,12 +2763,42 @@ async function ownerRespondToBooking(bookingId, status) {
     return;
   }
 
+  let reason = null;
+  let message = null;
+
+  if (status === "rejected") {
+    reason = prompt(
+      "Pourquoi souhaitez-vous refuser cette réservation ?"
+    );
+
+    if (reason === null) return;
+
+    reason = reason.trim();
+
+    if (!reason) {
+      alert("Le motif du refus est obligatoire.");
+      return;
+    }
+  }
+
+  message = prompt(
+    "Message personnel au locataire (facultatif) :"
+  );
+
+  if (message !== null) {
+    message = message.trim() || null;
+  } else {
+    message = null;
+  }
+
   try {
     const { error } = await client.rpc(
       "owner_respond_booking",
       {
         p_booking_id: bookingId,
-        p_status: status
+        p_status: status,
+        p_reason: reason,
+        p_message: message
       }
     );
 
@@ -2793,6 +2824,7 @@ async function ownerRespondToBooking(bookingId, status) {
     );
   }
 }
+
 
 // Bouton MES VILLAS
 document
