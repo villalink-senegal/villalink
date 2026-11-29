@@ -2750,6 +2750,7 @@ async function showTenantBookings() {
 // RÉPONDRE À UNE RÉSERVATION
 // ===============================
 
+
 async function ownerRespondToBooking(bookingId, status) {
   const client = window.supabaseClient;
 
@@ -2763,68 +2764,133 @@ async function ownerRespondToBooking(bookingId, status) {
     return;
   }
 
-  let reason = null;
-  let message = null;
-
+  // Ouvrir le formulaire pour un refus
   if (status === "rejected") {
-    reason = prompt(
-      "Pourquoi souhaitez-vous refuser cette réservation ?"
-    );
+    const modal = document.getElementById("bookingRejectModal");
 
-    if (reason === null) return;
-
-    reason = reason.trim();
-
-    if (!reason) {
-      alert("Le motif du refus est obligatoire.");
+    if (!modal) {
+      alert("Formulaire de refus introuvable.");
       return;
     }
+
+    modal.dataset.bookingId = bookingId;
+
+    document.getElementById("bookingRejectReason").value = "";
+    document.getElementById("bookingRejectOther").value = "";
+    document.getElementById("bookingRejectMessage").value = "";
+    document.getElementById("bookingRejectOtherGroup").classList.add("hidden");
+
+    modal.classList.remove("hidden");
+    return;
   }
 
-  message = prompt(
-    "Message personnel au locataire (facultatif) :"
-  );
-
-  if (message !== null) {
-    message = message.trim() || null;
-  } else {
-    message = null;
-  }
-
+  // Accepter la réservation
   try {
-    const { error } = await client.rpc(
-      "owner_respond_booking",
-      {
-        p_booking_id: bookingId,
-        p_status: status,
-        p_reason: reason,
-        p_message: message
-      }
-    );
+    const { error } = await client.rpc("owner_respond_booking", {
+      p_booking_id: bookingId,
+      p_status: "confirmed",
+      p_reason: null,
+      p_message: null
+    });
 
     if (error) throw error;
 
-    alert(
-      status === "confirmed"
-        ? "Réservation acceptée avec succès !"
-        : "Réservation refusée."
-    );
-
+    alert("Réservation acceptée avec succès !");
     await showOwnerBookings();
 
   } catch (error) {
-    console.error(
-      "Erreur réponse réservation :",
-      error
-    );
-
-    alert(
-      error.message ||
-      "Impossible de traiter cette réservation."
-    );
+    console.error("Erreur réponse réservation :", error);
+    alert(error.message || "Impossible de traiter cette réservation.");
   }
 }
 
+
+// ===============================
+// GESTION DU FORMULAIRE DE REFUS
+// ===============================
+
+const bookingRejectModal = document.getElementById("bookingRejectModal");
+const bookingRejectReason = document.getElementById("bookingRejectReason");
+const bookingRejectOtherGroup = document.getElementById("bookingRejectOtherGroup");
+
+// Afficher le champ "Autre motif"
+bookingRejectReason?.addEventListener("change", () => {
+  if (bookingRejectReason.value === "Autre motif") {
+    bookingRejectOtherGroup?.classList.remove("hidden");
+  } else {
+    bookingRejectOtherGroup?.classList.add("hidden");
+  }
+});
+
+// Fermer le formulaire
+function closeBookingRejectModal() {
+  bookingRejectModal?.classList.add("hidden");
+
+  if (bookingRejectModal) {
+    delete bookingRejectModal.dataset.bookingId;
+  }
+}
+
+document.getElementById("closeBookingReject")
+  ?.addEventListener("click", closeBookingRejectModal);
+
+document.getElementById("cancelBookingReject")
+  ?.addEventListener("click", closeBookingRejectModal);
+
+// Enregistrer le refus
+document.getElementById("confirmBookingReject")
+  ?.addEventListener("click", async () => {
+    const client = window.supabaseClient;
+    const bookingId = bookingRejectModal?.dataset.bookingId;
+
+    if (!client || !bookingId) {
+      alert("Réservation introuvable.");
+      return;
+    }
+
+    let reason = bookingRejectReason?.value || "";
+
+    if (!reason) {
+      alert("Choisis un motif de refus.");
+      return;
+    }
+
+    if (reason === "Autre motif") {
+      reason = document.getElementById("bookingRejectOther").value.trim();
+
+      if (!reason) {
+        alert("Précise le motif du refus.");
+        return;
+      }
+    }
+
+    const message =
+      document.getElementById("bookingRejectMessage").value.trim() || null;
+
+    const button = document.getElementById("confirmBookingReject");
+    button.disabled = true;
+
+    try {
+      const { error } = await client.rpc("owner_respond_booking", {
+        p_booking_id: bookingId,
+        p_status: "rejected",
+        p_reason: reason,
+        p_message: message
+      });
+
+      if (error) throw error;
+
+      closeBookingRejectModal();
+      alert("Réservation refusée. Le locataire sera informé.");
+      await showOwnerBookings();
+
+    } catch (error) {
+      console.error("Erreur refus réservation :", error);
+      alert(error.message || "Impossible de refuser cette réservation.");
+    } finally {
+      button.disabled = false;
+    }
+  });
 
 // Bouton MES VILLAS
 document
