@@ -814,3 +814,99 @@ header .container,
   }
 }
 
+/* ===============================
+   FORMULAIRE DE REFUS VILLALINK
+================================ */
+
+.booking-reject-card {
+  max-width: 520px;
+  border: 1px solid #D4AF37;
+  border-radius: 18px;
+  background: #ffffff;
+  color: #102a43;
+  box-shadow: 0 18px 55px rgba(0, 0, 0, 0.25);
+}
+
+.booking-reject-card h2 {
+  color: #102a43;
+  font-size: 25px;
+  margin: 5px 35px 10px 0;
+}
+
+.booking-reject-card p {
+  color: #71808d;
+  line-height: 1.6;
+  margin-bottom: 22px;
+}
+
+.booking-reject-card label {
+  display: block;
+  color: #102a43;
+  font-weight: 600;
+  margin: 14px 0 7px;
+}
+
+.booking-reject-card select,
+.booking-reject-card textarea {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #dce3e9;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #102a43;
+  font: inherit;
+  outline: none;
+}
+
+.booking-reject-card select:focus,
+.booking-reject-card textarea:focus {
+  border-color: #D4AF37;
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+}
+
+.booking-reject-card textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.booking-reject-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.booking-reject-confirm {
+  background: #102a43;
+  color: #D4AF37;
+  border: 1px solid #D4AF37;
+  font-weight: 700;
+  padding: 12px 20px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.booking-reject-confirm:hover {
+  background: #183b5c;
+}
+
+.booking-reject-confirm:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .booking-reject-card {
+    padding: 22px;
+  }
+
+  .booking-reject-actions {
+    flex-direction: column-reverse;
+  }
+
+  .booking-reject-actions button {
+    width: 100%;
+  }
+}
+
