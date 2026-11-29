@@ -432,6 +432,69 @@
 })();
 </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <!-- FORMULAIRE DE REFUS DE RÉSERVATION -->
+<div id="bookingRejectModal" class="modal hidden">
+  <div class="modal-card booking-reject-card">
+
+    <button
+      type="button"
+      class="close"
+      id="closeBookingReject"
+      aria-label="Fermer"
+    >&times;</button>
+
+    <h2>Refuser la réservation</h2>
+    <p>Indique au locataire pourquoi tu ne peux pas accepter sa réservation.</p>
+
+    <label for="bookingRejectReason">Motif du refus</label>
+    <select id="bookingRejectReason">
+      <option value="">Choisir un motif</option>
+      <option value="Villa indisponible aux dates demandées">
+        Villa indisponible aux dates demandées
+      </option>
+      <option value="Villa en rénovation ou en travaux">
+        Villa en rénovation ou en travaux
+      </option>
+      <option value="Dates déjà réservées">
+        Dates déjà réservées
+      </option>
+      <option value="Autre motif">
+        Autre motif
+      </option>
+    </select>
+
+    <div id="bookingRejectOtherGroup" class="hidden">
+      <label for="bookingRejectOther">Précise le motif</label>
+      <textarea
+        id="bookingRejectOther"
+        placeholder="Explique la raison du refus..."
+      ></textarea>
+    </div>
+
+    <label for="bookingRejectMessage">
+      Message personnel (facultatif)
+    </label>
+    <textarea
+      id="bookingRejectMessage"
+      placeholder="Écris un message au locataire..."
+    ></textarea>
+
+    <div class="booking-reject-actions">
+      <button type="button" class="btn" id="cancelBookingReject">
+        Annuler
+      </button>
+
+      <button
+        type="button"
+        class="btn booking-reject-confirm"
+        id="confirmBookingReject"
+      >
+        Confirmer le refus
+      </button>
+    </div>
+
+  </div>
+</div>
 <script src="script.js?v=20"></script>
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 </body>
