@@ -2385,6 +2385,122 @@ async function loadOwnerNotifications() {
 // MES RÉSERVATIONS PROPRIÉTAIRE
 // ===============================
 
+// ===============================
+// CALENDRIER DES DISPONIBILITÉS
+// ===============================
+
+async function showOwnerCalendar() {
+  const session = getSession();
+  const client = window.supabaseClient;
+
+  const panel = document.getElementById("ownerCalendarPanel");
+  const select = document.getElementById("calendarVillaSelect");
+  const list = document.getElementById("ownerBlockedDatesList");
+
+  if (!session || session.role !== "proprietaire") {
+    alert("Cette section est réservée aux propriétaires.");
+    return;
+  }
+
+  if (!panel || !select || !list || !client) return;
+
+  panel.classList.remove("hidden");
+  panel.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+
+  select.innerHTML = '<option value="">Chargement des villas...</option>';
+  list.innerHTML = "<p>Chargement des périodes bloquées...</p>";
+
+  try {
+    const { data: villas, error } = await client
+      .from("villas")
+      .select("id, title, location")
+      .eq("owner_id", session.id);
+
+    if (error) throw error;
+
+    if (!villas || villas.length === 0) {
+      select.innerHTML = '<option value="">Aucune villa trouvée</option>';
+      list.innerHTML = "<p>Vous n'avez pas encore de villa enregistrée.</p>";
+      return;
+    }
+
+    select.innerHTML =
+      '<option value="">Sélectionner une villa</option>' +
+      villas.map(villa => `
+        <option value="${villa.id}">
+          ${safe(villa.title)} — ${safe(villa.location || "")}
+        </option>
+      `).join("");
+
+    list.innerHTML = `
+      <p>Sélectionnez une villa pour consulter ses périodes bloquées.</p>
+    `;
+
+  } catch (error) {
+    console.error("Erreur calendrier :", error);
+
+    select.innerHTML = '<option value="">Erreur de chargement</option>';
+    list.innerHTML = `
+      <p>Impossible de charger les villas : ${safe(error.message)}</p>
+    `;
+  }
+}
+// ===============================
+// AFFICHER LES PÉRIODES BLOQUÉES
+// ===============================
+
+document
+  .getElementById("calendarVillaSelect")
+  ?.addEventListener("change", loadOwnerBlockedDates);
+
+async function loadOwnerBlockedDates() {
+  const client = window.supabaseClient;
+  const select = document.getElementById("calendarVillaSelect");
+  const list = document.getElementById("ownerBlockedDatesList");
+
+  if (!client || !select || !list) return;
+
+  const villaId = select.value;
+
+  if (!villaId) {
+    list.innerHTML = "<p>Sélectionnez une villa.</p>";
+    return;
+  }
+
+  list.innerHTML = "<p>Chargement des périodes...</p>";
+
+  try {
+    const { data, error } = await client
+      .from("villa_blocked_dates")
+      .select("id, start_date, end_date, reason")
+      .eq("villa_id", villaId)
+      .order("start_date", { ascending: true });
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      list.innerHTML = "<p>Aucune période bloquée pour cette villa.</p>";
+      return;
+    }
+
+    list.innerHTML = data.map(period => `
+      <article class="my-villa-card">
+        <div class="my-villa-body">
+          <p><strong>Du :</strong> ${new Date(period.start_date + "T00:00:00").toLocaleDateString("fr-FR")}</p>
+          <p><strong>Au :</strong> ${new Date(period.end_date + "T00:00:00").toLocaleDateString("fr-FR")}</p>
+          <p><strong>Motif :</strong> ${safe(period.reason)}</p>
+        </div>
+      </article>
+    `).join("");
+
+  } catch (error) {
+    console.error("Erreur périodes bloquées :", error);
+    list.innerHTML = `<p>Impossible de charger les périodes : ${safe(error.message)}</p>`;
+  }
+}
 async function showOwnerBookings() {
   const session = getSession();
   const client = window.supabaseClient;
@@ -2930,6 +3046,22 @@ document
   ?.addEventListener("click", () => {
     document
       .getElementById("ownerNotificationsPanel")
+      ?.classList.add("hidden");
+  });
+// ===============================
+// BOUTON CALENDRIER PROPRIÉTAIRE
+// ===============================
+
+document
+  .getElementById("ownerCalendarBtn")
+  ?.addEventListener("click", showOwnerCalendar);
+
+// Bouton MASQUER LE CALENDRIER
+document
+  .getElementById("closeOwnerCalendar")
+  ?.addEventListener("click", () => {
+    document
+      .getElementById("ownerCalendarPanel")
       ?.classList.add("hidden");
   });
 function deleteMyVilla(id) {
