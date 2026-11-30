@@ -2501,6 +2501,88 @@ async function loadOwnerBlockedDates() {
     list.innerHTML = `<p>Impossible de charger les périodes : ${safe(error.message)}</p>`;
   }
 }
+// ===============================
+// BLOQUER UNE PÉRIODE
+// ===============================
+
+document
+  .getElementById("blockVillaDatesBtn")
+  ?.addEventListener("click", blockVillaDates);
+
+async function blockVillaDates() {
+  const session = getSession();
+  const client = window.supabaseClient;
+
+  const villaSelect = document.getElementById("calendarVillaSelect");
+  const startInput = document.getElementById("calendarStartDate");
+  const endInput = document.getElementById("calendarEndDate");
+  const reasonSelect = document.getElementById("calendarBlockReason");
+  const button = document.getElementById("blockVillaDatesBtn");
+
+  const villaId = villaSelect?.value;
+  const startDate = startInput?.value;
+  const endDate = endInput?.value;
+  const reason = reasonSelect?.value;
+
+  if (!session || session.role !== "proprietaire" || !client) return;
+
+  if (!villaId) {
+    alert("Sélectionne une villa.");
+    return;
+  }
+
+  if (!startDate || !endDate || startDate >= endDate) {
+    alert("Vérifie les dates : la date de fin doit être après la date de début.");
+    return;
+  }
+
+  if (!button) return;
+button.disabled = true;
+
+  try {
+    // Vérifier les réservations déjà confirmées
+    const { data: bookings, error: bookingError } = await client
+      .from("bookings")
+      .select("id")
+      .eq("villa_id", villaId)
+      .eq("status", "confirmed")
+      .lt("start_date", endDate)
+      .gt("end_date", startDate);
+
+    if (bookingError) throw bookingError;
+
+    if (bookings && bookings.length > 0) {
+      alert("Impossible de bloquer cette période : une réservation est déjà confirmée.");
+      return;
+    }
+
+    // Enregistrer la période
+    const { error } = await client
+      .from("villa_blocked_dates")
+      .insert({
+        villa_id: villaId,
+        owner_id: session.id,
+        start_date: startDate,
+        end_date: endDate,
+        reason: reason
+      });
+
+    if (error) throw error;
+
+    alert("Période bloquée avec succès.");
+
+    startInput.value = "";
+    endInput.value = "";
+
+    await loadOwnerBlockedDates();
+
+  } catch (error) {
+    console.error("Erreur blocage période :", error);
+    alert(error.message || "Impossible de bloquer cette période.");
+  } finally {
+    button.disabled = false;
+  }
+}
 async function showOwnerBookings() {
   const session = getSession();
   const client = window.supabaseClient;
