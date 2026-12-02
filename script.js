@@ -3134,9 +3134,16 @@ document
 // BOUTON CALENDRIER PROPRIÉTAIRE
 // ===============================
 
-document
-  .getElementById("ownerCalendarBtn")
-  ?.addEventListener("click", showOwnerCalendar);
+document.addEventListener("DOMContentLoaded", function () {
+  const calendarBtn = document.getElementById("ownerCalendarBtn");
+
+  if (calendarBtn) {
+    calendarBtn.addEventListener("click", function () {
+      console.log("Clic sur le calendrier détecté");
+      showOwnerCalendar();
+    });
+  }
+});
 
 // Bouton MASQUER LE CALENDRIER
 document
