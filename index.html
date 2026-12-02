@@ -215,6 +215,58 @@
 </div>
 
 <!-- ===============================
+     CALENDRIER DES DISPONIBILITÉS
+================================ -->
+<div id="ownerCalendarPanel" class="my-villas-panel hidden">
+
+  <div class="my-villas-heading">
+    <div>
+      <div class="eyebrow">GESTION LOCATIVE</div>
+      <h3>Calendrier des disponibilités</h3>
+      <p>Gérez les périodes pendant lesquelles vos villas ne sont pas disponibles.</p>
+    </div>
+
+    <button type="button" class="btn outline" id="closeOwnerCalendar">
+      Masquer
+    </button>
+  </div>
+
+  <div class="owner-form">
+
+    <label for="calendarVillaSelect">Choisir une villa</label>
+    <select id="calendarVillaSelect" required>
+      <option value="">Sélectionner une villa</option>
+    </select>
+
+    <label for="calendarStartDate">Date de début</label>
+    <input type="date" id="calendarStartDate" required>
+
+    <label for="calendarEndDate">Date de fin</label>
+    <input type="date" id="calendarEndDate" required>
+
+    <label for="calendarBlockReason">Motif du blocage</label>
+    <select id="calendarBlockReason">
+      <option value="Villa déjà occupée">Villa déjà occupée</option>
+      <option value="Villa en travaux">Villa en travaux</option>
+      <option value="Villa indisponible">Villa indisponible</option>
+      <option value="Autre">Autre</option>
+    </select>
+
+    <button type="button" class="btn primary" id="blockVillaDatesBtn">
+      Bloquer cette période
+    </button>
+
+  </div>
+
+  <div class="form-section-title">Mes périodes bloquées</div>
+
+  <div id="ownerBlockedDatesList">
+    <p>Chargement des périodes...</p>
+  </div>
+
+</div>
+
+<!-- ===============================
      SUIVI DES RÉSERVATIONS LOCATAIRE
 ================================ -->
 <div id="tenantBookingsPanel" class="my-villas-panel hidden">
