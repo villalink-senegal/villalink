@@ -789,7 +789,21 @@ if (bookingButton) {
             "Ces dates semblent déjà réservées. Choisissez d'autres dates."
           );
         }
+// Vérifier si la villa est bloquée pendant cette période
+const { data: blockedPeriods, error: blockedError } = await client
+  .from("villa_blocked_dates")
+  .select("id")
+  .eq("villa_id", villaDB.id)
+  .lt("start_date", end.value)
+  .gt("end_date", start.value);
 
+if (blockedError) throw blockedError;
+
+if (blockedPeriods && blockedPeriods.length > 0) {
+  throw new Error(
+    "Cette villa n'est pas disponible pendant les dates sélectionnées. Choisissez une autre période."
+  );
+}
         const { error: insertError } = await client
           .from("bookings")
           .insert({
