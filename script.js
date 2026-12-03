@@ -2569,7 +2569,22 @@ button.disabled = true;
       alert("Impossible de bloquer cette période : une réservation est déjà confirmée.");
       return;
     }
+// Vérifier les périodes déjà bloquées
+const { data: existingBlocks, error: blockError } = await client
+  .from("villa_blocked_dates")
+  .select("id")
+  .eq("villa_id", villaId)
+  .lt("start_date", endDate)
+  .gt("end_date", startDate);
 
+if (blockError) throw blockError;
+
+if (existingBlocks && existingBlocks.length > 0) {
+  alert(
+    "Cette période chevauche déjà une période bloquée. Choisissez d'autres dates."
+  );
+  return;
+}
     // Enregistrer la période
     const { error } = await client
       .from("villa_blocked_dates")
