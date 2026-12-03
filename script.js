@@ -2470,6 +2470,7 @@ document
   .getElementById("calendarVillaSelect")
   ?.addEventListener("change", loadOwnerBlockedDates);
 
+
 async function loadOwnerBlockedDates() {
   const client = window.supabaseClient;
   const select = document.getElementById("calendarVillaSelect");
@@ -2506,15 +2507,65 @@ async function loadOwnerBlockedDates() {
           <p><strong>Du :</strong> ${new Date(period.start_date + "T00:00:00").toLocaleDateString("fr-FR")}</p>
           <p><strong>Au :</strong> ${new Date(period.end_date + "T00:00:00").toLocaleDateString("fr-FR")}</p>
           <p><strong>Motif :</strong> ${safe(period.reason)}</p>
+
+          <button
+            type="button"
+            class="btn outline unblock-period-btn"
+            data-block-id="${period.id}">
+            Débloquer cette période
+          </button>
         </div>
       </article>
     `).join("");
+
+    list.querySelectorAll(".unblock-period-btn").forEach(button => {
+      button.addEventListener("click", () => {
+        unblockVillaDates(button.dataset.blockId);
+      });
+    });
 
   } catch (error) {
     console.error("Erreur périodes bloquées :", error);
     list.innerHTML = `<p>Impossible de charger les périodes : ${safe(error.message)}</p>`;
   }
 }
+
+async function unblockVillaDates(blockId) {
+  const session = getSession();
+  const client = window.supabaseClient;
+
+  if (!session || session.role !== "proprietaire" || !client) {
+    alert("Accès réservé au propriétaire.");
+    return;
+  }
+
+  const confirmed = confirm(
+    "Veux-tu vraiment débloquer cette période ?"
+  );
+
+  if (!confirmed) return;
+
+  try {
+    const { error } = await client
+      .from("villa_blocked_dates")
+      .delete()
+      .eq("id", blockId)
+      .eq("owner_id", session.id);
+
+    if (error) throw error;
+
+    alert("Période débloquée avec succès.");
+
+    await loadOwnerBlockedDates();
+
+  } catch (error) {
+    console.error("Erreur de déblocage :", error);
+    alert(
+      error.message || "Impossible de débloquer cette période."
+    );
+  }
+}
+
 // ===============================
 // BLOQUER UNE PÉRIODE
 // ===============================
