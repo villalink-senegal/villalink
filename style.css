@@ -908,5 +908,167 @@ header .container,
   .booking-reject-actions button {
     width: 100%;
   }
+  
+/* =====================================
+   VILLALINK — CALENDRIER DES DISPONIBILITÉS
+   ===================================== */
+
+.owner-calendar {
+  margin: 18px 0 28px;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #E6D8B8;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(7, 29, 54, 0.06);
+}
+
+.calendar-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.calendar-navigation h3 {
+  color: #102a43;
+  font-size: 19px;
+  text-align: center;
+}
+
+.calendar-navigation .btn {
+  padding: 9px 12px;
+  font-size: 12px;
+  background: #102a43;
+  color: #D4AF37;
+  border: 1px solid #D4AF37;
+}
+
+.calendar-legend {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 18px;
+  color: #526273;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.calendar-legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.calendar-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.calendar-dot.available {
+  background: #20a56b;
+}
+
+.calendar-dot.blocked {
+  background: #e49a27;
+}
+
+.calendar-dot.booked {
+  background: #d94b4b;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.calendar-weekday {
+  padding: 9px 2px;
+  text-align: center;
+  color: #102a43;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.calendar-empty {
+  min-height: 42px;
+}
+
+.calendar-day {
+  min-height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 850;
+  border: 1px solid transparent;
+}
+
+.calendar-day.available {
+  background: #e8f6ee;
+  color: #18794e;
+  border-color: #c5e8d2;
+}
+
+.calendar-day.blocked {
+  background: #fff2dc;
+  color: #9a6100;
+  border-color: #f0d49e;
+}
+
+.calendar-day.booked {
+  background: #fde8e8;
+  color: #b42318;
+  border-color: #f3c5c5;
+}
+
+.calendar-day.today {
+  outline: 2px solid #D4AF37;
+  outline-offset: 2px;
+}
+
+@media (max-width: 500px) {
+  .owner-calendar {
+    padding: 12px;
+  }
+
+  .calendar-navigation {
+    gap: 5px;
+  }
+
+  .calendar-navigation h3 {
+    font-size: 15px;
+  }
+
+  .calendar-navigation .btn {
+    padding: 8px 7px;
+    font-size: 10px;
+  }
+
+  .calendar-grid {
+    gap: 4px;
+  }
+
+  .calendar-day {
+    min-height: 38px;
+    font-size: 12px;
+    border-radius: 7px;
+  }
+
+  .calendar-weekday {
+    font-size: 10px;
+  }
+
+  .calendar-legend {
+    gap: 9px;
+    font-size: 10px;
+  }
+}
+
 }
 
