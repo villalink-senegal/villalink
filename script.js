@@ -2462,6 +2462,159 @@ async function showOwnerCalendar() {
     `;
   }
 }
+
+// ===============================
+// CALENDRIER MENSUEL VISUEL
+// ===============================
+
+let ownerCalendarCurrentDate = new Date();
+let ownerCalendarBookings = [];
+let ownerCalendarBlocks = [];
+
+async function loadOwnerMonthlyCalendar() {
+  const client = window.supabaseClient;
+  const select = document.getElementById("calendarVillaSelect");
+  const grid = document.getElementById("ownerCalendarGrid");
+
+  if (!client || !select || !grid) return;
+
+  const villaId = select.value;
+
+  if (!villaId) {
+    grid.innerHTML = "<p>Sélectionnez une villa pour afficher le calendrier.</p>";
+    return;
+  }
+
+  grid.innerHTML = "<p>Chargement du calendrier...</p>";
+
+  try {
+    const { data: bookings, error: bookingsError } = await client
+      .from("bookings")
+      .select("id, start_date, end_date")
+      .eq("villa_id", villaId)
+      .eq("status", "confirmed");
+
+    if (bookingsError) throw bookingsError;
+
+    const { data: blocks, error: blocksError } = await client
+      .from("villa_blocked_dates")
+      .select("id, start_date, end_date, reason")
+      .eq("villa_id", villaId);
+
+    if (blocksError) throw blocksError;
+
+    ownerCalendarBookings = bookings || [];
+    ownerCalendarBlocks = blocks || [];
+
+    renderOwnerMonthlyCalendar();
+
+  } catch (error) {
+    console.error("Erreur calendrier mensuel :", error);
+    grid.innerHTML = `<p>Impossible de charger le calendrier : ${safe(error.message)}</p>`;
+  }
+}
+
+function renderOwnerMonthlyCalendar() {
+  const grid = document.getElementById("ownerCalendarGrid");
+  const title = document.getElementById("calendarMonthTitle");
+
+  if (!grid || !title) return;
+
+  const year = ownerCalendarCurrentDate.getFullYear();
+  const month = ownerCalendarCurrentDate.getMonth();
+
+  const monthName = ownerCalendarCurrentDate.toLocaleDateString("fr-FR", {
+    month: "long",
+    year: "numeric"
+  });
+
+  title.textContent =
+    monthName.charAt(0).toUpperCase() + monthName.slice(1);
+
+  const weekdays = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
+
+  const firstDay = (new Date(year, month, 1).getDay() + 6) % 7;
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  let html = weekdays.map(day =>
+    `<div class="calendar-weekday">${day}</div>`
+  ).join("");
+
+  for (let i = 0; i < firstDay; i++) {
+    html += `<div class="calendar-empty"></div>`;
+  }
+
+  const today = new Date();
+  const todayKey = [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, "0"),
+    String(today.getDate()).padStart(2, "0")
+  ].join("-");
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dateKey = [
+      year,
+      String(month + 1).padStart(2, "0"),
+      String(day).padStart(2, "0")
+    ].join("-");
+
+    const booking = ownerCalendarBookings.find(item =>
+      item.start_date <= dateKey && dateKey < item.end_date
+    );
+
+    const block = ownerCalendarBlocks.find(item =>
+      item.start_date <= dateKey && dateKey < item.end_date
+    );
+
+    let status = "available";
+    let label = "Disponible";
+
+    if (booking) {
+      status = "booked";
+      label = "Réservée";
+    } else if (block) {
+      status = "blocked";
+      label = block.reason || "Bloquée";
+    }
+
+    const todayClass = dateKey === todayKey ? " today" : "";
+
+    html += `
+      <div
+        class="calendar-day ${status}${todayClass}"
+        title="${safe(label)}"
+        aria-label="${day} : ${safe(label)}">
+        ${day}
+      </div>
+    `;
+  }
+
+  grid.innerHTML = html;
+}
+
+// Navigation entre les mois
+document.getElementById("calendarPrevMonth")
+  ?.addEventListener("click", () => {
+    ownerCalendarCurrentDate = new Date(
+      ownerCalendarCurrentDate.getFullYear(),
+      ownerCalendarCurrentDate.getMonth() - 1,
+      1
+    );
+
+    renderOwnerMonthlyCalendar();
+  });
+
+document.getElementById("calendarNextMonth")
+  ?.addEventListener("click", () => {
+    ownerCalendarCurrentDate = new Date(
+      ownerCalendarCurrentDate.getFullYear(),
+      ownerCalendarCurrentDate.getMonth() + 1,
+      1
+    );
+
+    renderOwnerMonthlyCalendar();
+  });
+
 // ===============================
 // AFFICHER LES PÉRIODES BLOQUÉES
 // ===============================
@@ -2480,10 +2633,13 @@ async function loadOwnerBlockedDates() {
 
   const villaId = select.value;
 
-  if (!villaId) {
-    list.innerHTML = "<p>Sélectionnez une villa.</p>";
-    return;
-  }
+if (!villaId) {
+  list.innerHTML = "<p>Sélectionnez une villa.</p>";
+  await loadOwnerMonthlyCalendar();
+  return;
+}
+
+await loadOwnerMonthlyCalendar();
 
   list.innerHTML = "<p>Chargement des périodes...</p>";
 
