@@ -2480,38 +2480,31 @@ async function loadOwnerMonthlyCalendar() {
 
   const villaId = select.value;
 
+  console.log("CALENDRIER - villaId :", villaId);
+
   if (!villaId) {
     grid.innerHTML = "<p>Sélectionnez une villa pour afficher le calendrier.</p>";
     return;
   }
 
-  grid.innerHTML = "<p>Chargement du calendrier...</p>";
+  const { data, error } = await client
+    .from("villa_blocked_dates")
+    .select("id, villa_id, start_date, end_date, reason")
+    .eq("villa_id", villaId);
 
-  try {
-    const { data: bookings, error: bookingsError } = await client
-      .from("bookings")
-      .select("id, start_date, end_date")
-      .eq("villa_id", villaId)
-      .eq("status", "confirmed");
+  console.log("CALENDRIER - données :", data);
+  console.log("CALENDRIER - erreur :", error);
 
-    if (bookingsError) throw bookingsError;
-
-    const { data: blocks, error: blocksError } = await client
-      .from("villa_blocked_dates")
-      .select("id, start_date, end_date, reason")
-      .eq("villa_id", villaId);
-
-    if (blocksError) throw blocksError;
-
-    ownerCalendarBookings = bookings || [];
-    ownerCalendarBlocks = blocks || [];
-
-    renderOwnerMonthlyCalendar();
-
-  } catch (error) {
-    console.error("Erreur calendrier mensuel :", error);
-    grid.innerHTML = `<p>Impossible de charger le calendrier : ${safe(error.message)}</p>`;
+  if (error) {
+    grid.innerHTML = `<p>Erreur : ${safe(error.message)}</p>`;
+    return;
   }
+
+  ownerCalendarBlocks = data || [];
+
+  console.log("CALENDRIER - blocs chargés :", ownerCalendarBlocks);
+
+  renderOwnerMonthlyCalendar();
 }
 
 function renderOwnerMonthlyCalendar() {
