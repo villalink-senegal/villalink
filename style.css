@@ -905,10 +905,10 @@ header .container,
     flex-direction: column-reverse;
   }
 
-  .booking-reject-actions button {
+   .booking-reject-actions button {
     width: 100%;
   }
-  
+}
 /* =====================================
    VILLALINK — CALENDRIER DES DISPONIBILITÉS
    ===================================== */
@@ -1069,6 +1069,23 @@ header .container,
     font-size: 10px;
   }
 }
+/* CORRECTION COULEURS DU CALENDRIER */
 
+.owner-calendar .calendar-day.available {
+  background-color: #e8f6ee !important;
+  color: #18794e !important;
+  border: 1px solid #c5e8d2 !important;
+}
+
+.owner-calendar .calendar-day.blocked {
+  background-color: #fff2dc !important;
+  color: #9a6100 !important;
+  border: 1px solid #f0d49e !important;
+}
+
+.owner-calendar .calendar-day.booked {
+  background-color: #fde8e8 !important;
+  color: #b42318 !important;
+  border: 1px solid #f3c5c5 !important;
 }
 
