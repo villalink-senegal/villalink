@@ -2450,8 +2450,14 @@ async function showOwnerCalendar() {
       `).join("");
 
     list.innerHTML = `
-      <p>Sélectionnez une villa pour consulter ses périodes bloquées.</p>
-    `;
+  <p>Sélectionnez une villa pour consulter ses périodes bloquées.</p>
+`;
+
+// Sélectionner automatiquement la première villa
+select.value = villas[0].id;
+
+// Charger le calendrier et les périodes bloquées
+await loadOwnerBlockedDates();
 
   } catch (error) {
     console.error("Erreur calendrier :", error);
