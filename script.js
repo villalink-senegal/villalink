@@ -421,6 +421,200 @@ openVilla(button.dataset.view);
 // ===============================
 
 
+// ===============================
+// AVIS ET NOTES DES VILLAS
+// ===============================
+
+async function loadVillaReviews(villaId) {
+  const client = window.supabaseClient;
+  const section = document.getElementById("villaReviewsSection");
+  const session = getSession();
+
+  if (!client || !section) return;
+
+  section.innerHTML = "<p>Chargement des avis...</p>";
+
+  try {
+    // Récupérer les avis de cette villa
+    const { data: reviews, error } = await client
+      .from("villa_reviews")
+      .select("booking_id, rating, comment, created_at")
+      .eq("villa_id", villaId)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    const allReviews = reviews || [];
+
+    // Calculer la moyenne
+    const average = allReviews.length
+      ? (
+          allReviews.reduce((sum, review) => sum + review.rating, 0) /
+          allReviews.length
+        ).toFixed(1)
+      : "0.0";
+
+    const stars = rating =>
+      "★".repeat(rating) + "☆".repeat(5 - rating);
+
+    // Vérifier si le locataire possède un séjour terminé
+    let availableBooking = null;
+
+    if (session?.role === "locataire" && session.id) {
+      const { data: bookings, error: bookingError } = await client
+        .from("bookings")
+        .select("id")
+        .eq("villa_id", villaId)
+        .eq("tenant_id", session.id)
+        .eq("status", "completed");
+
+      if (bookingError) throw bookingError;
+
+      availableBooking = (bookings || []).find(
+        booking =>
+          !allReviews.some(
+            review => review.booking_id === booking.id
+          )
+      ) || null;
+    }
+
+    section.innerHTML = `
+      <h3>⭐ Avis et notes des voyageurs</h3>
+
+      <div style="margin:12px 0">
+        <strong style="font-size:24px">
+          ${average}/5
+        </strong>
+
+        <span style="color:#D4AF37;font-size:20px">
+          ${stars(Math.round(Number(average)))}
+        </span>
+
+        <p style="color:var(--muted);font-size:13px">
+          ${allReviews.length} avis
+        </p>
+      </div>
+
+      <div id="villaReviewsList">
+        ${
+          allReviews.length
+            ? allReviews.map(review => `
+                <article style="padding:14px 0;border-top:1px solid var(--line)">
+                  <div style="color:#D4AF37;font-size:19px">
+                    ${stars(review.rating)}
+                  </div>
+
+                  <p style="margin:8px 0">
+                    ${safe(review.comment)}
+                  </p>
+
+                  <small style="color:var(--muted)">
+                    Voyageur · ${new Date(review.created_at).toLocaleDateString("fr-FR")}
+                  </small>
+                </article>
+              `).join("")
+            : "<p>Aucun avis pour le moment. Soyez le premier à partager votre expérience après votre séjour !</p>"
+        }
+      </div>
+
+      ${
+        availableBooking
+          ? `
+            <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line)">
+              <h4>Donnez votre avis</h4>
+
+              <label for="villaReviewRating">Votre note</label>
+
+              <select id="villaReviewRating" style="display:block;width:100%;padding:12px;margin:8px 0 14px">
+                <option value="5">⭐⭐⭐⭐⭐ — Excellent</option>
+                <option value="4">⭐⭐⭐⭐ — Très bien</option>
+                <option value="3">⭐⭐⭐ — Bien</option>
+                <option value="2">⭐⭐ — Moyen</option>
+                <option value="1">⭐ — Décevant</option>
+              </select>
+
+              <label for="villaReviewComment">Votre commentaire</label>
+
+              <textarea
+                id="villaReviewComment"
+                maxlength="1000"
+                minlength="10"
+                rows="4"
+                placeholder="Racontez votre expérience (10 caractères minimum)..."
+                style="display:block;width:100%;padding:12px;margin:8px 0 14px;box-sizing:border-box"
+              ></textarea>
+
+              <button type="button" id="submitVillaReview" class="btn primary">
+                Publier mon avis
+              </button>
+
+              <p id="villaReviewMessage" role="status"></p>
+            </div>
+          `
+          : session?.role === "locataire"
+            ? "<p style='margin-top:16px;color:var(--muted)'>Vous pourrez laisser un avis après un séjour terminé.</p>"
+            : "<p style='margin-top:16px;color:var(--muted)'>Connectez-vous en tant que locataire pour laisser un avis après votre séjour.</p>"
+      }
+    `;
+
+    // Enregistrer un nouvel avis
+    const submitButton = section.querySelector("#submitVillaReview");
+
+    if (submitButton && availableBooking) {
+      submitButton.addEventListener("click", async () => {
+        const rating = Number(
+          section.querySelector("#villaReviewRating").value
+        );
+
+        const comment = section
+          .querySelector("#villaReviewComment")
+          .value.trim();
+
+        const message = section.querySelector("#villaReviewMessage");
+
+        if (comment.length < 10 || comment.length > 1000) {
+          message.textContent =
+            "Votre commentaire doit contenir entre 10 et 1000 caractères.";
+          return;
+        }
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Publication...";
+
+        try {
+          const { error: insertError } = await client
+            .from("villa_reviews")
+            .insert({
+              villa_id: villaId,
+              booking_id: availableBooking.id,
+              tenant_id: session.id,
+              rating,
+              comment
+            });
+
+          if (insertError) throw insertError;
+
+          await loadVillaReviews(villaId);
+
+        } catch (error) {
+          console.error("Erreur publication avis :", error);
+          message.textContent =
+            error.message || "Impossible de publier votre avis.";
+          submitButton.disabled = false;
+          submitButton.textContent = "Publier mon avis";
+        }
+      });
+    }
+
+  } catch (error) {
+    console.error("Erreur chargement avis :", error);
+    section.innerHTML = `
+      <h3>⭐ Avis et notes des voyageurs</h3>
+      <p>Impossible de charger les avis : ${safe(error.message || "Erreur inconnue")}</p>
+    `;
+  }
+}
+
 function openVilla(id) {
   const session = getSession();
 
@@ -564,7 +758,14 @@ const villasDisponibles =
   }
 </div>
 
-
+<!-- AVIS ET NOTES DE LA VILLA -->
+<div
+  id="villaReviewsSection"
+  style="margin-top:24px;padding:18px;border:1px solid var(--line);border-radius:14px;"
+>
+  <h3>⭐ Avis et notes des voyageurs</h3>
+  <p>Chargement des avis...</p>
+</div>
 
 <button
   type="button"
@@ -577,7 +778,7 @@ const villasDisponibles =
 
 
   `;
-   
+   loadVillaReviews(villa.id);
 
 const bookingButton = modalContent.querySelector("#openBookingForm");
 
