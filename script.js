@@ -431,6 +431,16 @@ async function loadVillaReviews(villaId) {
   const session = getSession();
 
   if (!client || !section) return;
+   const uuidPattern =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+if (!uuidPattern.test(String(villaId))) {
+  section.innerHTML = `
+    <h3>⭐ Avis et notes des voyageurs</h3>
+    <p>Les avis seront disponibles pour cette villa lorsqu'elle sera enregistrée dans notre base de données.</p>
+  `;
+  return;
+}
 
   section.innerHTML = "<p>Chargement des avis...</p>";
 
