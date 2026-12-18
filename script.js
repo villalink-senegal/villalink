@@ -3388,7 +3388,19 @@ async function showTenantBookings() {
     `;
   }
 }
+// Bouton Mes réservations
+document
+  .getElementById("tenantBookingsBtn")
+  ?.addEventListener("click", showTenantBookings);
 
+// Bouton Masquer les réservations
+document
+  .getElementById("closeTenantBookings")
+  ?.addEventListener("click", () => {
+    document
+      .getElementById("tenantBookingsPanel")
+      ?.classList.add("hidden");
+  });
 
 // ===============================
 // RÉPONDRE À UNE RÉSERVATION
