@@ -3371,7 +3371,13 @@ async function showTenantBookings() {
             </div>
 
             <p>${status.message}</p>
-
+${booking.status === "pending" ? `
+  <button
+    class="btn outline cancel-tenant-booking"
+    data-booking-id="${safe(booking.id)}">
+    Annuler ma demande
+  </button>
+` : ""}
           </div>
         </article>
       `;
@@ -3386,10 +3392,57 @@ async function showTenantBookings() {
         <p>${safe(error.message || "Erreur inconnue")}</p>
       </div>
     `;
+
   }
 }
+
+// ===============================
+// ANNULER UNE DEMANDE LOCATAIRE
+// ===============================
+
+async function cancelTenantBooking(bookingId) {
+  const session = getSession();
+  const client = window.supabaseClient;
+
+  if (!session || session.role !== "locataire" || !client) {
+    alert("Connexion locataire requise.");
+    return;
+  }
+
+  if (!confirm("Veux-tu vraiment annuler cette demande de réservation ?")) {
+    return;
+  }
+
+  try {
+    const { data, error } = await client
+      .from("bookings")
+      .update({ status: "cancelled" })
+      .eq("id", bookingId)
+      .eq("tenant_id", session.id)
+      .eq("status", "pending")
+      .select("id")
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data) {
+      alert("Cette réservation n'est plus en attente ou tu ne peux pas la modifier.");
+      await showTenantBookings();
+      return;
+    }
+
+    alert("Ta demande a bien été annulée !");
+    await showTenantBookings();
+
+  } catch (error) {
+    console.error("Erreur annulation réservation :", error);
+    alert("Impossible d'annuler : " + error.message);
+  }
+}
+
 // Bouton Mes réservations
 document
+
   .getElementById("tenantBookingsBtn")
   ?.addEventListener("click", showTenantBookings);
 
